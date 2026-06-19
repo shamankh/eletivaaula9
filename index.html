@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expedição Brasil Doce - Aula 9 (Integração Nacional)</title>
+    <style>
+        :root {
+            --primary-color: #2980b9; /* Azul Integração */
+            --fase1-color: #27ae60; /* Verde Geografia Nacional */
+            --fase2-color: #f39c12; /* Amarelo Matemática/Dados */
+            --fase3-color: #8e44ad; /* Roxo Português/Síntese */
+            --bg-color: #f4f6f7; 
+            --text-color: #2c3e50;
+            --success: #27ae60;
+            --danger: #c0392b;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        .tela { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 900px; }
+        .tela.ativa { display: flex; }
+
+        header { text-align: center; margin-bottom: 20px; width: 100%; }
+        h1 { font-size: 2.5em; margin-bottom: 5px; color: var(--primary-color); }
+        .progress-badge { display: inline-block; color: white; padding: 6px 18px; border-radius: 20px; font-weight: bold; margin-bottom: 15px; font-size: 1.1em; text-transform: uppercase; letter-spacing: 1px;}
+
+        button, .btn { background-color: var(--primary-color); color: white; border: none; padding: 12px 30px; font-size: 1.1em; border-radius: 8px; cursor: pointer; font-weight: bold; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+        button:hover, .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 8px rgba(0,0,0,0.2); }
+        button:active { transform: translateY(1px); }
+
+        /* MENU PRINCIPAL */
+        #tela-menu h1 { font-size: 3.5em; text-shadow: 2px 2px 4px rgba(0,0,0,0.1); }
+        .menu-box { background: white; padding: 50px; border-radius: 15px; text-align: center; box-shadow: 0 10px 20px rgba(0,0,0,0.1); border-top: 8px solid var(--primary-color); }
+        .menu-box p { font-size: 1.3em; color: #7f8c8d; margin-bottom: 30px; line-height: 1.6; }
+
+        /* TELA DE INTRODUÇÃO (HABILIDADES BNCC) */
+        .intro-card { background: #fff; border-radius: 15px; padding: 40px; width: 100%; max-width: 650px; box-shadow: 0 15px 30px rgba(0,0,0,0.15); text-align: left; border-left: 10px solid var(--primary-color); }
+        .intro-card h2 { font-size: 2.2em; margin-top: 0; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .intro-desc { font-size: 1.2em; color: #34495e; margin-bottom: 25px; line-height: 1.5;}
+        .bncc-box { background: #f8f9fa; border: 2px solid #e9ecef; border-radius: 10px; padding: 20px; margin-bottom: 30px; }
+        .bncc-box h3 { margin-top: 0; color: #2c3e50; font-size: 1.2em; border-bottom: 2px solid #dee2e6; padding-bottom: 10px; margin-bottom: 15px;}
+        .bncc-list { list-style-type: none; padding: 0; margin: 0; }
+        .bncc-list li { margin-bottom: 12px; line-height: 1.4; font-size: 1.05em; display: flex; align-items: flex-start; gap: 10px; }
+        .bncc-code { background: #34495e; color: white; padding: 3px 8px; border-radius: 5px; font-weight: bold; font-size: 0.85em; white-space: nowrap; }
+
+        /* CARTÃO DE DESAFIOS */
+        .challenge-card { background: #fff; border-radius: 15px; padding: 30px; width: 100%; max-width: 650px; box-shadow: 0 8px 15px rgba(0,0,0,0.1); text-align: center; margin-bottom: 20px; transition: transform 0.3s;}
+        .challenge-card p.question-text { font-size: 1.25em; line-height: 1.6; font-weight: bold; color: #34495e; margin-bottom: 25px; text-align: left; }
+
+        /* TABELA DE SÍNTESE (MATEMÁTICA) */
+        .data-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 1.05em; }
+        .data-table th, .data-table td { border: 2px solid #bdc3c7; padding: 10px; text-align: center; }
+        .data-table th { background-color: var(--fase2-color); color: white; }
+        .data-table td:first-child { font-weight: bold; text-align: left; background-color: #f8f9fa;}
+
+        /* MÚLTIPLA ESCOLHA */
+        .options-grid { display: flex; flex-direction: column; gap: 12px; }
+        .opt-btn { background: #ecf0f1; color: var(--text-color); border: 2px solid #bdc3c7; padding: 15px; border-radius: 10px; font-size: 1.1em; cursor: pointer; transition: all 0.2s; text-align: left; line-height: 1.4; }
+        .opt-btn:hover { background: #e0e6ed; border-color: var(--primary-color); transform: translateX(5px); }
+        .opt-btn.correct { background: var(--success); color: white; border-color: var(--success); }
+        .opt-btn.wrong { background: var(--danger); color: white; border-color: var(--danger); }
+
+        /* INPUTS MATEMÁTICA */
+        .math-wrapper { display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 20px; background: #f9f9f9; padding: 20px; border-radius: 10px; border: 2px dashed #bdc3c7;}
+        .math-input { width: 100px; padding: 12px; font-size: 1.2em; border: 3px solid var(--fase2-color); border-radius: 8px; text-align: center; font-weight: bold; outline: none; }
+        .math-input:focus { box-shadow: 0 0 10px rgba(243, 156, 18, 0.3); }
+
+        /* MODAL */
+        .overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); z-index: 999; }
+        .modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 40px; border-radius: 15px; box-shadow: 0 15px 30px rgba(0,0,0,0.3); text-align: center; z-index: 1000; border-top: 8px solid var(--primary-color); max-width: 500px; width: 90%; }
+        .modal h2 { margin-top: 0; font-size: 1.8em; }
+        .modal p { line-height: 1.6; font-size: 1.1em; color: #34495e; margin-bottom: 25px; }
+        
+        .shake { animation: shake 0.4s; }
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-10px);} 50% {transform: translateX(10px);} 75% {transform: translateX(-10px);} }
+        footer { margin-top: auto; padding: 20px; text-align: center; color: #7f8c8d; width: 100%; }
+        #score-badge { transition: transform .2s; }
+        #score-badge.pulse { animation: scorePulse .4s; }
+        @keyframes scorePulse { 0%{transform:scale(1);} 40%{transform:scale(1.25);} 100%{transform:scale(1);} }
+    </style>
+</head>
+<body>
+
+    <div id="tela-menu" class="tela ativa">
+        <div class="menu-box">
+            <h1>Aula 9: Integração Nacional 🇧🇷</h1>
+            <p>O encerramento da nossa jornada! Vamos analisar as 5 regiões do Brasil juntas, extrair dados estatísticos de uma tabela mestre e dominar a escrita de textos comparativos.</p>
+            <button onclick="mostrarIntroFase(1)" style="font-size: 1.4em; padding: 15px 50px;">Começar Desafio Final</button>
+        </div>
+    </div>
+
+    <div id="tela-intro" class="tela">
+        <div class="intro-card" id="intro-card-box">
+            <h2 id="intro-titulo">Título</h2>
+            <p class="intro-desc" id="intro-desc">Descrição</p>
+            <div class="bncc-box">
+                <h3>📚 Habilidades BNCC Trabalhadas:</h3>
+                <ul class="bncc-list" id="intro-bncc-list"></ul>
+            </div>
+            <div style="text-align: right;"><button id="btn-comecar-desafio" class="btn" style="font-size: 1.2em;">Começar 🚀</button></div>
+        </div>
+    </div>
+
+    <div id="tela-desafio" class="tela">
+        <header>
+            <h1 id="fase-titulo">Título</h1>
+            <div style="display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap">
+                <div class="progress-badge" id="fase-badge">Progresso</div>
+                <div class="progress-badge" id="score-badge" style="background:#f39c12">⭐ 0 pts</div>
+            </div>
+        </header>
+
+        <div class="challenge-card" id="card-conteudo">
+            </div>
+    </div>
+
+    <div class="overlay" id="global-overlay"></div>
+    <div class="modal" id="global-modal">
+        <h2 id="modal-titulo"></h2>
+        <div id="modal-conteudo"></div>
+        <button id="modal-btn" class="btn"></button>
+    </div>
+
+    <footer>
+        Projeto Eletiva: Brasil Doce<br>Prof. Me. Christopher De Andrade Cardoso — Site: https://inspira.prof/
+    </footer>
+
+    <script>
+        // --- DADOS DA FASE 1: GEOGRAFIA (Revisão das 5 Regiões) ---
+        const geoData = [
+            { q: "Viajamos pelas 5 regiões. Qual região é marcada pelo bioma da Caatinga, pelo clima semiárido e onde o Milho é a grande estrela das Festas Juninas?", opts: ["Região Norte", "Região Nordeste", "Região Sul"], ans: 1 },
+            { q: "A biodiversidade da Floresta Amazônica fornece ingredientes únicos, como o Cupuaçu e a Mandioca (base da Tapioca). Qual é essa região?", opts: ["Região Norte", "Região Centro-Oeste", "Região Sudeste"], ans: 0 },
+            { q: "A imigração europeia (alemães e italianos) e o clima mais frio introduziram doces assados, com trigo e frutas, como a Cuca. De qual região estamos a falar?", opts: ["Região Sul", "Região Nordeste", "Região Centro-Oeste"], ans: 0 },
+            { q: "Conhecido como a 'caixa d'água do Brasil', este território abriga o Cerrado e o Pantanal, sendo o maior produtor de grãos e gado do país. Que região é esta?", opts: ["Região Norte", "Região Centro-Oeste", "Região Sudeste"], ans: 1 },
+            { q: "Esta região sofreu intensa urbanização e metropolização. Recebeu migrantes de todo o país, criando uma culinária híbrida em suas grandes capitais. Qual é?", opts: ["Região Nordeste", "Região Sul", "Região Sudeste"], ans: 2 },
+            { q: "Avaliando tudo o que aprendemos, podemos concluir que a Culinária Brasileira é:", opts: ["Igual e padronizada em todos os estados.", "Uma construção multicultural adaptada aos diferentes biomas, climas e fluxos migratórios do nosso imenso território.", "Totalmente baseada apenas na herança da colonização portuguesa."], ans: 1 }
+        ];
+
+        // --- DADOS DA FASE 2: MATEMÁTICA (Análise de Dados em Tabela) ---
+        const tabelaMath = `
+            <table class="data-table">
+                <tr><th>Região</th><th>Doce Típico</th><th>Custo Médio (R$)</th><th>Calorias (por 100g)</th></tr>
+                <tr><td>Norte</td><td>Tapioca Doce</td><td>R$ 5,00</td><td>300 kcal</td></tr>
+                <tr><td>Nordeste</td><td>Bolo de Milho</td><td>R$ 12,00</td><td>310 kcal</td></tr>
+                <tr><td>Centro-Oeste</td><td>Arroz Doce</td><td>R$ 8,00</td><td>150 kcal</td></tr>
+                <tr><td>Sudeste</td><td>Brigadeiro</td><td>R$ 3,00 (unid)</td><td>400 kcal</td></tr>
+                <tr><td>Sul</td><td>Cuca de Frutas</td><td>R$ 15,00</td><td>350 kcal</td></tr>
+            </table>
+        `;
+
+        const mathData = [
+            { q: "<b>Leitura de Dados:</b> Observando a tabela, qual é o doce que possui o menor valor calórico por 100g e qual o seu custo em <b>Reais</b>?", exp: 8, unit: "Reais", dica: "Encontre a linha com menos kcal e veja o valor na coluna 'Custo Médio'." },
+            { q: "<b>Soma de Custos:</b> Se um turista decidir comprar <b>uma</b> Tapioca, <b>um</b> Arroz Doce e <b>uma</b> Cuca, qual será o valor total gasto?", exp: 28, unit: "Reais", dica: "Some os custos do Norte, Centro-Oeste e Sul (5 + 8 + 15)." },
+            { q: "<b>Média Aritmética:</b> Qual é o custo médio (a média aritmética) entre a Tapioca Doce (Norte) e a Cuca (Sul)?", exp: 10, unit: "Reais", dica: "Some o valor dos dois doces e divida por 2." },
+            { q: "<b>Razão e Proporção:</b> Com o dinheiro necessário para comprar <b>exatamente 1 Cuca</b>, quantos <b>Brigadeiros</b> é possível comprar?", exp: 5, unit: "Brigadeiros", dica: "Divida o custo da Cuca pelo custo de uma unidade de Brigadeiro." },
+            { q: "<b>Acréscimo Percentual:</b> Devido à inflação nos ingredientes, o custo do Bolo de Milho sofreu um reajuste de <b>25%</b>. Qual é o novo preço do Bolo de Milho?", exp: 15, unit: "Reais", dica: "Calcule 25% de 12 (que é 3) e some ao valor original." },
+            { q: "<b>Proporção Nutricional:</b> A tabela mostra as calorias para 100g. Se você comer uma porção pequena de apenas <b>25g</b> de Brigadeiro, quantas quilocalorias (kcal) você irá ingerir?", exp: 100, unit: "kcal", dica: "25g é 1/4 de 100g. Divida as calorias do Brigadeiro por 4." }
+        ];
+
+        // --- DADOS DA FASE 3: LÍNGUA PORTUGUESA (O Texto Comparativo) ---
+        const portData = [
+            { q: "No texto comparativo, os <b>conectivos</b> são essenciais. Qual frase abaixo estabelece uma comparação correta por <b>contraste</b>?", opts: ["Os doces do Nordeste usam muito milho, <b>enquanto</b> os do Sul utilizam mais farinha de trigo.", "O Norte usa mandioca, <b>portanto</b> o Sul usa farinha de trigo.", "<b>Assim como</b> o Norte, o Sudeste não usa leite condensado."], ans: 0 },
+            { q: "A expressão <b>'Assim como'</b> serve para estabelecer que tipo de relação entre dois elementos na redação?", opts: ["Diferença e oposição total.", "Semelhança ou equiparação entre as características.", "Conclusão ou finalização do pensamento."], ans: 1 },
+            { q: "Analise a frase: <i>'O arroz doce é muito cremoso; _______, a cuca tem uma textura mais seca e crocante.'</i> Qual conectivo preenche melhor a lacuna de transição?", opts: ["Sendo assim", "Além disso", "Por outro lado / Já"], ans: 2 },
+            { q: "A estrutura básica de um texto comparativo exige três partes fundamentais. A <b>Introdução</b> de um texto que compara doces regionais deve servir para:", opts: ["Dar a receita passo a passo de um dos doces.", "Apresentar os doces que serão analisados e o critério de comparação (ex: ingredientes base).", "Concluir qual doce é o mais gostoso de todos."], ans: 1 },
+            { q: "Se você for o autor do texto, como você corrige o trecho para evitar repetições (usando pronomes/coesão)? <i>'A tapioca é do Norte. A tapioca usa mandioca. A tapioca é leve.'</i>", opts: ["A tapioca, doce típico do Norte feito com mandioca, caracteriza-se por ser leve.", "A tapioca é do Norte, ela usa mandioca e a tapioca é leve.", "Sendo do Norte, a tapioca usa mandioca para a tapioca ser leve."], ans: 0 },
+            { q: "A <b>conclusão</b> de um texto de Integração Nacional sobre a culinária do Brasil deve focar em qual ideia principal?", opts: ["Provar que a região Sul tem a melhor culinária devido aos europeus.", "Reafirmar que, apesar das grandes diferenças e contrastes regionais, todas essas receitas formam a rica e diversa identidade cultural do Brasil.", "Explicar que todas as receitas no Brasil são feitas da mesma maneira em qualquer estado."], ans: 1 }
+        ];
+
+        let faseAtual = 0; 
+        let questaoAtual = 0;
+
+        // ===== INTEGRAÇÃO COM O FARME AURA =====
+        // Pontuação: 100 pts por acerto, 30 pts por participação (mesmo errando — mantém o engajamento).
+        // O Farme espera o SCORE TOTAL CUMULATIVO a cada chamada (ele calcula o delta sozinho).
+        const PTS_ACERTO = 100;
+        const PTS_PARTICIPACAO = 30;
+        let scoreTotal = 0;
+
+        function somarScore(pontos){
+            scoreTotal += pontos;
+            const badge = document.getElementById('score-badge');
+            if(badge){
+                badge.textContent = `⭐ ${scoreTotal} pts`;
+                badge.classList.remove('pulse');
+                void badge.offsetWidth; // reflow pra reiniciar a animação
+                badge.classList.add('pulse');
+            }
+            enviarScoreFarme();
+        }
+        function enviarScoreFarme(){
+            try {
+                parent.postMessage({ tipo: 'FARME_ATIVIDADE_SCORE', pontos: scoreTotal }, '*');
+            } catch(e){ /* roda fora do Farme — modo standalone, sem problema */ }
+        }
+        // Avisa o Farme que a atividade carregou (opcional, mas o listener já reconhece)
+        try { parent.postMessage({ tipo: 'FARME_ATIVIDADE_PRONTA', atividade: 'aula9-integracao-nacional' }, '*'); } catch(e){}
+
+        // --- CONFIGURAÇÕES E BNCC ---
+        const configFases = {
+            1: { 
+                titulo: "Geografia: O Mapa dos Sabores 🗺️", 
+                cor: "var(--fase1-color)", 
+                introDesc: "Vamos sobrevoar as 5 regiões do Brasil! A sua missão é sintetizar o que aprendemos, ligando cada bioma, clima e cultura à sua região correspondente no mapa nacional.",
+                bncc: [
+                    { cod: "EF09GE03", txt: "Identificar e analisar a diversidade cultural e a formação territorial do Brasil." },
+                    { cod: "EF07GE09", txt: "Interpretar as características socioculturais e ambientais das cinco grandes regiões brasileiras." }
+                ],
+                dados: geoData
+            },
+            2: { 
+                titulo: "Matemática: Análise de Dados 📊", 
+                cor: "var(--fase2-color)", 
+                introDesc: "Agrupamos todos os doces numa grande Tabela de Síntese. Agora você é o Analista de Dados: terá de extrair informações, calcular médias, rácios e ler estatísticas.",
+                bncc: [
+                    { cod: "EF09MA21", txt: "Ler, interpretar e analisar dados apresentados em tabelas e gráficos complexos." },
+                    { cod: "EF08MA04", txt: "Resolver problemas que envolvam cálculo de porcentagens (acréscimo e desconto)." },
+                    { cod: "EF07MA17", txt: "Resolver problemas envolvendo razão e proporção de grandezas." }
+                ],
+                dados: mathData
+            },
+            3: { 
+                titulo: "Português: Síntese e Comparação 📝", 
+                cor: "var(--fase3-color)", 
+                introDesc: "Escrever bem exige ligar as ideias! Vamos estudar os conectivos de comparação (contraste e semelhança) para organizar um texto analítico de qualidade profissional.",
+                bncc: [
+                    { cod: "EF09LP11", txt: "Inferir efeitos de sentido decorrentes do uso de recursos de coesão sequencial (conjunções de contraste e semelhança)." },
+                    { cod: "EF89LP29", txt: "Produzir textos analíticos e comparativos organizando as ideias em introdução, desenvolvimento e conclusão." }
+                ],
+                dados: portData
+            }
+        };
+
+        // --- SISTEMA DE FLUXO ---
+        function mostrarIntroFase(numFase) {
+            faseAtual = numFase;
+            const cfg = configFases[faseAtual];
+            
+            document.getElementById('intro-card-box').style.borderLeftColor = cfg.cor;
+            document.getElementById('intro-card-box').style.color = "var(--text-color)";
+            document.getElementById('intro-titulo').innerHTML = cfg.titulo;
+            document.getElementById('intro-titulo').style.color = cfg.cor;
+            document.getElementById('intro-desc').innerHTML = cfg.introDesc;
+            
+            const listaBncc = document.getElementById('intro-bncc-list');
+            listaBncc.innerHTML = "";
+            cfg.bncc.forEach(hab => {
+                listaBncc.innerHTML += `<li><span class="bncc-code" style="background:${cfg.cor}">${hab.cod}</span> <span>${hab.txt}</span></li>`;
+            });
+
+            const btnComecar = document.getElementById('btn-comecar-desafio');
+            btnComecar.style.backgroundColor = cfg.cor;
+            document.getElementById('global-modal').style.borderTopColor = cfg.cor;
+            btnComecar.onclick = () => iniciarFase();
+
+            mudarTela('tela-intro');
+        }
+
+        function iniciarFase() {
+            questaoAtual = 0;
+            const cfg = configFases[faseAtual];
+            document.getElementById('fase-titulo').innerText = cfg.titulo;
+            document.getElementById('fase-titulo').style.color = cfg.cor;
+            document.getElementById('fase-badge').style.backgroundColor = cfg.cor;
+            
+            mudarTela('tela-desafio');
+            renderizarQuestao();
+        }
+
+        function renderizarQuestao() {
+            _mathErrouNestaQuestao = false;
+            const cfg = configFases[faseAtual];
+            const dados = cfg.dados[questaoAtual];
+            const divCard = document.getElementById('card-conteudo');
+            document.getElementById('fase-badge').innerText = `Desafio ${questaoAtual + 1} de 6`;
+
+            let html = "";
+            
+            // Adiciona a tabela global se for a Fase de Matemática
+            if(faseAtual === 2) html += tabelaMath;
+
+            html += `<p class="question-text">${dados.q}</p>`;
+
+            if(faseAtual === 1 || faseAtual === 3) {
+                html += `<div class="options-grid">`;
+                dados.opts.forEach((opt, idx) => {
+                    html += `<button class="opt-btn" onclick="verificarMultipla(${idx}, ${dados.ans})">${opt}</button>`;
+                });
+                html += `</div>`;
+            } else if (faseAtual === 2) {
+                html += `
+                    <div class="math-wrapper">
+                        <input type="number" step="any" id="math-resposta" class="math-input" placeholder="0.0">
+                        <span class="unit">${dados.unit}</span>
+                    </div>
+                    <button class="btn" style="background:${cfg.cor}; font-size:1.2em; width:100%;" onclick="verificarMath(${dados.exp})">Extrair Dado</button>
+                `;
+            }
+            
+            divCard.innerHTML = html;
+        }
+
+        function verificarMultipla(escolhida, correta) {
+            const botoes = document.querySelectorAll('.opt-btn');
+            botoes.forEach(b => b.style.pointerEvents = 'none'); 
+
+            if(escolhida === correta) {
+                botoes[escolhida].classList.add('correct');
+                somarScore(PTS_ACERTO);
+                avancarQuestao();
+            } else {
+                botoes[escolhida].classList.add('wrong');
+                botoes[correta].classList.add('correct'); 
+                document.getElementById('card-conteudo').classList.add('shake');
+                setTimeout(() => document.getElementById('card-conteudo').classList.remove('shake'), 400);
+                somarScore(PTS_PARTICIPACAO);
+                avancarQuestao();
+            }
+        }
+
+        let _mathErrouNestaQuestao = false; // garante 1 participação só, mesmo com várias tentativas erradas
+        function verificarMath(esperado) {
+            const input = document.getElementById('math-resposta');
+            if(input.value === "") return;
+
+            const valorDigitado = parseFloat(input.value);
+            if(valorDigitado === esperado) {
+                input.style.borderColor = "var(--success)";
+                input.style.backgroundColor = "#eafaf1";
+                somarScore(_mathErrouNestaQuestao ? PTS_PARTICIPACAO : PTS_ACERTO);
+                avancarQuestao();
+            } else {
+                input.style.borderColor = "var(--danger)";
+                document.getElementById('card-conteudo').classList.add('shake');
+                if(!_mathErrouNestaQuestao){
+                    _mathErrouNestaQuestao = true;
+                    somarScore(PTS_PARTICIPACAO);
+                }
+                setTimeout(() => {
+                    document.getElementById('card-conteudo').classList.remove('shake');
+                    abrirModal("Atenção aos Dados! 🚨", `<p>Verifique a sua leitura da tabela ou os cálculos das proporções.</p><p><em><b>Dica do Analista:</b> ${configFases[faseAtual].dados[questaoAtual].dica}</em></p>`, "Tentar Novamente", "var(--danger)");
+                }, 400);
+            }
+        }
+
+        function avancarQuestao() {
+            setTimeout(() => {
+                questaoAtual++;
+                if(questaoAtual < 6) {
+                    renderizarQuestao();
+                } else {
+                    concluirFase();
+                }
+            }, 1500); 
+        }
+
+        function concluirFase() {
+            if(faseAtual === 1) {
+                abrirModal("Geografia Nacional Dominada! 🇧🇷", "<p>Você conseguiu relacionar perfeitamente os biomas e as tradições de todas as 5 regiões do Brasil!</p>", "Ir para Missão de Estatística", configFases[1].cor, () => mostrarIntroFase(2));
+            } else if (faseAtual === 2) {
+                abrirModal("Analista de Dados! 📊", "<p>Leitura de tabelas, médias, cálculos percentuais e fracionários concluídos com sucesso. Os números não têm segredos para si!</p>", "Ir para Missão de Português", configFases[2].cor, () => mostrarIntroFase(3));
+            } else if (faseAtual === 3) {
+                const maxPossivel = 18 * PTS_ACERTO; // 18 questões no total
+                const pct = Math.round((scoreTotal / maxPossivel) * 100);
+                abrirModal("Expedição Nacional Finalizada! 🌟🎉",
+                  `<p>Parabéns, Professor(a) e Estudantes! Vocês conectaram todas as ideias, usando os conectivos de coesão perfeitos para provar que, apesar de tão diferente, o Brasil é um só.</p>
+                   <p><b>O Projeto Brasil Doce está 100% concluído!</b></p>
+                   <p style="font-size:1.3em;font-weight:bold;color:#f39c12;margin-top:15px">⭐ Pontuação final: ${scoreTotal} pts (${pct}% de aproveitamento)</p>
+                   <p style="font-size:0.95em;color:#7f8c8d">Seus pontos já foram enviados para o Farme Aura.</p>`,
+                  "Voltar ao Início", "var(--primary-color)", () => location.reload());
+            }
+        }
+
+        // --- UTILITÁRIOS ---
+        function abrirModal(tit, cont, btnTxt, cor, acao) {
+            document.getElementById('modal-titulo').innerText = tit;
+            document.getElementById('modal-titulo').style.color = cor;
+            document.getElementById('modal-conteudo').innerHTML = cont;
+            const btn = document.getElementById('modal-btn');
+            btn.innerText = btnTxt; btn.style.backgroundColor = cor;
+            btn.onclick = () => { fecharModal(); if(acao) acao(); };
+            document.getElementById('global-overlay').style.display = 'block';
+            document.getElementById('global-modal').style.display = 'block';
+        }
+        function fecharModal() {
+            document.getElementById('global-overlay').style.display = 'none';
+            document.getElementById('global-modal').style.display = 'none';
+        }
+        function mudarTela(idTela) {
+            document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+            document.getElementById(idTela).classList.add('ativa');
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
